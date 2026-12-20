@@ -226,15 +226,22 @@ export default function LandingPage() {
                 </svg>
               </div>
 
-              {/* Dashed-ring Tangerine CTA */}
+              {/* Dashed-ring Tangerine CTA: Get Started (Real App) */}
               <div className="relative p-1.5 rounded-full border-[1.5px] border-dashed border-[#0F3D2E]/75 hover:border-[#0F3D2E] transition-colors">
                 <Link
-                  href={primaryHref}
+                  href={currentUser ? primaryHref : '/signup'}
                   className="h-[52px] px-7 rounded-full bg-[#F28C38] hover:bg-[#EC7E24] border border-[rgba(20,32,26,0.08)] text-[#14201A] text-[15.5px] font-semibold inline-flex items-center justify-center transition-colors whitespace-nowrap"
                 >
-                  {isDemoMode ? 'Post surplus food · Explore Demo' : 'Post surplus food'}
+                  {currentUser ? 'Open Dashboard' : 'Get Started'}
                 </Link>
               </div>
+
+              <Link
+                href="/login"
+                className="h-[52px] px-6 rounded-full bg-[#FFFDF8] hover:bg-[#DDEFE3] border border-[#0F3D2E]/25 text-[#0F3D2E] text-[15px] font-semibold inline-flex items-center justify-center transition-colors whitespace-nowrap"
+              >
+                Log In
+              </Link>
 
               <Link
                 href="/volunteers"
@@ -343,7 +350,7 @@ export default function LandingPage() {
                   className="px-6 h-11 rounded-full bg-[#F28C38] hover:bg-[#EC7E24] text-[#14201A] text-sm font-semibold inline-flex items-center gap-2"
                 >
                   <HeartHandshake className="w-4 h-4" />
-                  {isDemoMode ? 'Explore Demo' : 'Log in'}
+                  Log In
                 </Link>
                 <Link
                   href="/signup"

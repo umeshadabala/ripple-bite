@@ -204,22 +204,35 @@ export class SupabaseRepository implements IRippleRepository {
     }));
 
     // Enforce RBAC isolation by role
-    if (authUser.role === 'provider' && authUser.organisationId) {
-      donations = donations.filter((d) => d.providerOrganisationId === authUser.organisationId);
-      allocations = allocations.filter(
-        (a) => a.providerOrganisationId === authUser.organisationId
-      );
-      const allocIds = new Set(allocations.map((a) => a.id));
-      collections = collections.filter((c) => allocIds.has(c.allocationId));
-      impactRecords = impactRecords.filter(
-        (i) => i.providerOrganisationId === authUser.organisationId
-      );
-    } else if (authUser.role === 'ngo' && authUser.organisationId) {
-      allocations = allocations.filter((a) => a.ngoId === authUser.organisationId);
-      collections = collections.filter((c) => c.ngoId === authUser.organisationId);
-      impactRecords = impactRecords.filter(
-        (i) => i.recipientOrganisationId === authUser.organisationId
-      );
+    if (authUser.role === 'provider') {
+      if (!authUser.organisationId) {
+        donations = [];
+        allocations = [];
+        collections = [];
+        impactRecords = [];
+      } else {
+        donations = donations.filter((d) => d.providerOrganisationId === authUser.organisationId);
+        allocations = allocations.filter(
+          (a) => a.providerOrganisationId === authUser.organisationId
+        );
+        const allocIds = new Set(allocations.map((a) => a.id));
+        collections = collections.filter((c) => allocIds.has(c.allocationId));
+        impactRecords = impactRecords.filter(
+          (i) => i.providerOrganisationId === authUser.organisationId
+        );
+      }
+    } else if (authUser.role === 'ngo') {
+      if (!authUser.organisationId) {
+        allocations = [];
+        collections = [];
+        impactRecords = [];
+      } else {
+        allocations = allocations.filter((a) => a.ngoId === authUser.organisationId);
+        collections = collections.filter((c) => c.ngoId === authUser.organisationId);
+        impactRecords = impactRecords.filter(
+          (i) => i.recipientOrganisationId === authUser.organisationId
+        );
+      }
     } else if (authUser.role === 'volunteer') {
       donations = [];
       allocations = [];

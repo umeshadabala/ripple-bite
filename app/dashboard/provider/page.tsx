@@ -8,6 +8,7 @@ import { DONATION_STATUS_LABELS, FOOD_CATEGORY_LABELS } from '@/lib/utils/format
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
+import { EmptyState } from '@/components/ui/empty-state';
 import { StepTrack } from '@/components/shared/step-track';
 
 export default function ProviderDashboardPage() {
@@ -96,7 +97,21 @@ export default function ProviderDashboardPage() {
             </Link>
           </CardHeader>
           <CardContent className="space-y-3">
-            {providerDonations.map((d) => {
+            {providerDonations.length === 0 ? (
+              <EmptyState
+                icon={PackagePlus}
+                title="No surplus food has been posted yet."
+                description="Publish your first surplus batch to notify nearby verified NGOs."
+                action={
+                  <Link href="/donations">
+                    <Button variant="accent" size="sm">
+                      Post Surplus Food
+                    </Button>
+                  </Link>
+                }
+              />
+            ) : (
+              providerDonations.map((d) => {
               const stepIdx =
                 d.status === 'completed' || d.status === 'delivered'
                   ? 3
@@ -157,7 +172,8 @@ export default function ProviderDashboardPage() {
                   <StepTrack currentStepIndex={stepIdx} />
                 </div>
               );
-            })}
+              })
+            )}
           </CardContent>
         </Card>
 

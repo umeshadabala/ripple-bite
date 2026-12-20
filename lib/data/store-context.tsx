@@ -43,6 +43,7 @@ interface ActionResult {
 
 interface AppStateContextValue {
   isHydrated: boolean;
+  bootstrapError: string | null;
   environmentMode: 'demo' | 'live';
   isDemoMode: boolean;
   store: StoreSchema;
@@ -105,7 +106,8 @@ const AppStateContext = createContext<AppStateContextValue | null>(null);
 
 export function AppStateProvider({ children }: { children: React.ReactNode }) {
   const [isHydrated, setIsHydrated] = useState(false);
-  const [environmentMode, setEnvironmentMode] = useState<'demo' | 'live'>('demo');
+  const [bootstrapError, setBootstrapError] = useState<string | null>(null);
+  const [environmentMode, setEnvironmentMode] = useState<'demo' | 'live'>('live');
   const [currentUser, setCurrentUser] = useState<User | null>(null);
   const [store, setStore] = useState<StoreSchema>(EMPTY_STORE);
   const [realtimeConfig, setRealtimeConfig] = useState<{
@@ -116,7 +118,12 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
   const refreshStore = useCallback(async () => {
     try {
       const res = await fetch('/api/bootstrap', { cache: 'no-store' });
-      if (!res.ok) return;
+      if (!res.ok) {
+        const errJson = (await res.json().catch(() => ({}))) as { error?: string };
+        setBootstrapError(errJson.error ?? `Server error (${res.status})`);
+        return;
+      }
+      setBootstrapError(null);
       const data = (await res.json()) as {
         environmentMode: 'demo' | 'live';
         currentUser: User | null;
@@ -127,13 +134,17 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       setCurrentUser(data.currentUser);
       setStore(data.store);
       setRealtimeConfig(data.realtimeConfig ?? null);
+    } catch (err) {
+      setBootstrapError(err instanceof Error ? err.message : 'Network error');
     } finally {
       setIsHydrated(true);
     }
   }, []);
 
   useEffect(() => {
-    void refreshStore();
+    queueMicrotask(() => {
+      void refreshStore();
+    });
   }, [refreshStore]);
 
   useSupabaseRealtime({
@@ -205,6 +216,9 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
   );
 
   const logout = useCallback(async () => {
+    setCurrentUser(null);
+    setStore(EMPTY_STORE);
+    setRealtimeConfig(null);
     await postJson('/api/auth/logout', 'POST');
   }, [postJson]);
 
@@ -287,8 +301,9 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
 
   const value: AppStateContextValue = {
     isHydrated,
+    bootstrapError,
     environmentMode,
-    isDemoMode: environmentMode === 'demo',
+    isDemoMode: false,
     store,
     currentUser,
     currentOrganisation,

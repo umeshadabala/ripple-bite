@@ -46,6 +46,7 @@ export function AppShell({
   const router = useRouter();
   const {
     isHydrated,
+    bootstrapError,
     isDemoMode,
     currentUser,
     currentOrganisation,
@@ -78,6 +79,19 @@ export function AppShell({
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
+
+  if (bootstrapError) {
+    return (
+      <div className="min-h-screen bg-[#FBF6EC] flex items-center justify-center p-6">
+        <div className="bg-[#FFFDF8] border border-[#D64545] rounded-2xl p-6 max-w-md space-y-2">
+          <div className="text-sm font-semibold text-[#D64545]">
+            Database Connection Error
+          </div>
+          <p className="text-xs text-[#5E6B62]">{bootstrapError}</p>
+        </div>
+      </div>
+    );
+  }
 
   if (!isHydrated || !currentUser) {
     return (

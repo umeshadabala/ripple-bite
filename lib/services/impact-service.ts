@@ -78,17 +78,28 @@ export function computeImpactSummary(store: StoreSchema): ImpactSummary {
 }
 
 export function getImpactTrendPoints(store: StoreSchema): DailyImpactPoint[] {
-  const summary = computeImpactSummary(store);
-  return [
-    {
-      dateLabel: 'Prior Cycle (Demo)',
-      listedServings: 85,
-      verifiedServings: 85,
-    },
-    {
-      dateLabel: 'Current Cycle (Live)',
-      listedServings: Math.max(0, summary.listedServings - 85),
-      verifiedServings: Math.max(0, summary.verifiedServings - 85),
-    },
-  ];
+  const byDate = new Map<string, { listed: number; verified: number }>();
+
+  for (const d of store.donations) {
+    const day = d.createdAt.slice(0, 10);
+    const cur = byDate.get(day) ?? { listed: 0, verified: 0 };
+    cur.listed += d.servingsAvailable;
+    byDate.set(day, cur);
+  }
+
+  for (const r of store.impactRecords) {
+    if (r.verificationStatus !== 'verified') continue;
+    const day = r.verifiedAt.slice(0, 10);
+    const cur = byDate.get(day) ?? { listed: 0, verified: 0 };
+    cur.verified += r.servingsDelivered;
+    byDate.set(day, cur);
+  }
+
+  return Array.from(byDate.entries())
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([dateLabel, vals]) => ({
+      dateLabel,
+      listedServings: vals.listed,
+      verifiedServings: vals.verified,
+    }));
 }

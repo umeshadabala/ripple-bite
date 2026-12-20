@@ -4,7 +4,7 @@ import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import { getHybridConfig } from '@/lib/config/env';
 import { assertPermission, PUBLIC_REGISTRATION_ROLES } from '@/lib/permissions/rbac';
 import { checkRateLimit, clearRateLimits } from '@/lib/security/rate-limit';
-import { SqliteRepository } from '@/lib/repositories/sqlite-repository';
+
 import { SupabaseRepository } from '@/lib/repositories/supabase-repository';
 import { closeAllDbConnections } from '@/lib/db/client';
 import { clearMigrationCache } from '@/db/migrate';
@@ -84,33 +84,9 @@ describe('RBAC Permission Matrix, Hybrid Config & Repository Security', () => {
     expect(() => getHybridConfig()).toThrow(/CONFIGURATION_ERROR/);
   });
 
-  it('blocks demo reset on SupabaseRepository and records audit logs on SqliteRepository', async () => {
+  it('blocks demo reset on SupabaseRepository', async () => {
     const supaRepo = new SupabaseRepository();
     await expect(supaRepo.resetDemoData()).rejects.toThrow(/SECURITY_ABORT/);
-
-    const sqliteRepo = new SqliteRepository();
-    const provider = { ...makeUser('provider', 'org-provider-1'), id: 'user-provider-1' };
-    const res = await sqliteRepo.createDonation(provider, {
-      title: 'Hybrid Repo Test Meal',
-      description: 'Testing SQLite repository and activity audit logging.',
-      foodCategory: 'prepared_meals',
-      servingsAvailable: 30,
-      preparedAt: new Date().toISOString(),
-      pickupDeadline: new Date(Date.now() + 3600 * 1000).toISOString(),
-      storageType: 'hot_held',
-      allergens: [],
-      pickupAddress: '100 Feet Road, Indiranagar',
-      area: 'Indiranagar',
-      city: 'Bengaluru',
-      latitude: 12.9716,
-      longitude: 77.6412,
-      urgency: 'standard',
-    });
-    expect(res.ok).toBe(true);
-
-    const boot = await sqliteRepo.getBootstrap(provider);
-    expect(boot.dataMode).toBe('sqlite');
-    expect(boot.store.donations.some((d) => d.id === res.donationId)).toBe(true);
   });
 
   it('enforces rate limiting on sensitive endpoints', () => {

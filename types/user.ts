@@ -9,6 +9,7 @@ export interface User {
   phone: string;
   avatarInitials: string;
   isDemoAccount: boolean;
+  onboardingCompleted?: boolean;
   createdAt: string;
 }
 

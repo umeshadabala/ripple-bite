@@ -1,26 +1,95 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --cream: #FBF6EC;
+  --ink: #14201A;
+  --muted: #5E6B62;
+  --forest: #0F3D2E;
+  --teal: #2BB5A0;
+  --tangerine: #F28C38;
+  --mint: #DDEFE3;
+  --mint-deep: #CBE3D4;
+  --red: #D64545;
+  --border: rgba(20, 32, 26, 0.08);
+  --border-strong: rgba(20, 32, 26, 0.14);
+  --card-bg: #FFFDF8;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-background: var(--cream);
+  --color-foreground: var(--ink);
+  --color-primary: var(--forest);
+  --color-accent: var(--tangerine);
+  --color-teal: var(--teal);
+  --color-mint: var(--mint);
+  --color-muted: var(--muted);
+  --color-surface: var(--card-bg);
+  --color-border: var(--border);
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-display: 'Inter Tight', 'Inter', -apple-system, sans-serif;
+  --font-hand: 'Caveat', cursive, Georgia, serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+html,
+body {
+  width: 100%;
+  min-height: 100%;
+  background-color: var(--cream);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.font-display {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+.font-hand {
+  font-family: var(--font-hand);
+  font-weight: 600;
+}
+
+*:focus-visible {
+  outline: 2px solid var(--forest);
+  outline-offset: 2px;
+}
+
+@keyframes rb-ripple {
+  0% {
+    transform: scale(0.14);
+    opacity: 0.78;
+  }
+  55% {
+    transform: scale(0.62);
+    opacity: 0.36;
+  }
+  100% {
+    transform: scale(1.04);
+    opacity: 0;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+.rb-pin-ripple-1 {
+  animation: rb-ripple 4s cubic-bezier(0.16, 1, 0.3, 1) 0.5s infinite;
+}
+.rb-pin-ripple-2 {
+  animation: rb-ripple 4s cubic-bezier(0.16, 1, 0.3, 1) 1.8s infinite;
+}
+.rb-pin-ripple-3 {
+  animation: rb-ripple 4s cubic-bezier(0.16, 1, 0.3, 1) 3.1s infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

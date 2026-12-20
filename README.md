@@ -1,36 +1,79 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Ripple-Bite
 
-## Getting Started
+**Got extra food? Let it ripple.**  
+*Share More. Waste Less. Make Every Meal Matter.*
 
-First, run the development server:
+Built for **Arbiter Hacks V1**, Ripple-Bite is a surplus-food recovery, redistribution, matching, and logistics coordination platform. It connects restaurants, bakeries, and caterers with verified NGOs, community kitchens, and shelters using **Ripple Intelligence**—a deterministic, explainable matching engine.
+
+---
+
+## Hybrid Architecture
+
+Ripple-Bite runs one unified Next.js codebase and business-logic layer across two completely isolated database environments selected strictly on the server:
+
+- **Demo Environment (`DATA_MODE=sqlite`):** Persistent local SQLite database (`./data/demo.sqlite`) with repeatable SQL migrations, demo seed/reset scripts, one-click role switching, and custom-input support.
+- **Live Production Environment (`DATA_MODE=supabase`):** Supabase PostgreSQL + Supabase Auth + Supabase Storage + Supabase Realtime + Row Level Security (RLS) + `accept_food_allocation` transactional RPC.
+
+---
+
+## Tech Stack
+
+- **Framework:** Next.js 16 (App Router), React 19, TypeScript (`strict: true`)
+- **Styling:** Tailwind CSS v4 (`#FBF6EC` Cream, `#14201A` Ink, `#0F3D2E` Forest, `#2BB5A0` Teal, `#F28C38` Tangerine, `#DDEFE3` Mint)
+- **Databases:** Node `node:sqlite` (`DatabaseSync`) for Demo; `@supabase/supabase-js` & `@supabase/ssr` for Live Production
+- **Validation, Maps & Charts:** Zod v4, Leaflet + OpenStreetMap, Recharts, Lucide React, Vitest
+
+---
+
+## Quick Start (Local SQLite Demo)
 
 ```bash
+npm install
+cp .env.example .env.local
+npm run db:seed:demo
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000) and click **Explore Demo** (`/login`) to sign in as Food Provider, NGO, Volunteer, or Admin.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### Verification Commands
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm run db:seed:demo  # Initialize & migrate ./data/demo.sqlite
+npm run db:reset:demo # Clear & reset demo SQLite data (blocked in production)
+npx tsc --noEmit      # TypeScript strict check
+npm run lint          # ESLint check
+npm test              # Run all 6 Vitest suites (14 tests)
+npm run build         # Production build (40 routes)
+```
 
-## Learn More
+---
 
-To learn more about Next.js, take a look at the following resources:
+## Environment Variables (`.env.example`)
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+| Variable | Demo Value | Production Value |
+| --- | --- | --- |
+| `APP_ENV` | `development` | `production` |
+| `DATA_MODE` | `sqlite` | `supabase` |
+| `SQLITE_DATABASE_PATH` | `./data/demo.sqlite` | *(unused)* |
+| `SUPABASE_URL` | *(optional)* | `https://<project>.supabase.co` |
+| `SUPABASE_ANON_KEY` | *(optional)* | Supabase Publishable / Anon Key |
+| `SUPABASE_SERVICE_ROLE_KEY` | *(optional)* | Supabase Secret / Service Role Key |
+| `AUTH_SESSION_SECRET` | Local dev secret | 32+ char random secret |
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+---
 
-## Deploy on Vercel
+## Documentation
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- [Architecture](docs/ARCHITECTURE.md)
+- [Database Schema](docs/DATABASE_SCHEMA.md)
+- [Database Setup](docs/DATABASE_SETUP.md)
+- [Database Migrations](docs/DATABASE_MIGRATIONS.md)
+- [Authentication](docs/AUTHENTICATION.md)
+- [Role & Permission Matrix](docs/ROLE_PERMISSIONS.md)
+- [API Reference](docs/API.md)
+- [Ripple Intelligence](docs/RIPPLE_INTELLIGENCE.md)
+- [Demo Environment](docs/DEMO_ENVIRONMENT.md) & [Demo Guide](docs/DEMO_GUIDE.md)
+- [Production Environment](docs/PRODUCTION_ENVIRONMENT.md) & [Deployment](docs/DEPLOYMENT.md)
+- [Security](docs/SECURITY.md)
+- [Known Limitations](docs/KNOWN_LIMITATIONS.md)

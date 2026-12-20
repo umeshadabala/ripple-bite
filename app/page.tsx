@@ -244,6 +244,13 @@ export default function LandingPage() {
               </Link>
 
               <Link
+                href="/demo"
+                className="h-[52px] px-6 rounded-full bg-[#DDEFE3] hover:bg-[#CBE3D4] border border-[#0F3D2E]/20 text-[#0F3D2E] text-[15px] font-semibold inline-flex items-center justify-center transition-colors whitespace-nowrap"
+              >
+                Explore Demo
+              </Link>
+
+              <Link
                 href="/volunteers"
                 className="text-[15.5px] font-medium text-[#0F3D2E] border-b-[1.5px] border-[#0F3D2E]/25 hover:border-[#0F3D2E] pb-0.5 transition-colors whitespace-nowrap"
               >
